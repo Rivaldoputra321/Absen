@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AttendChain — Sistem Token Kehadiran Kelas 2A UHAMKA</title>
+<meta name="description" content="Sistem absensi berbasis blockchain untuk Kelas 2A Teknik Informatika UHAMKA">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<!-- Stylesheet -->
+<link rel="stylesheet" href="css/style.css">
+
+<!-- ethers.js v6 CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<!-- ════ LOGIN SCREEN ════ -->
+<div class="login-screen" id="login-screen">
+  <div class="login-box">
+
+    <div class="login-logo">
+      <div class="login-logo-icon"><i class="ti ti-coin"></i></div>
+      <div>
+        <div class="login-logo-text">AttendChain</div>
+        <div class="login-logo-sub">v2.0 · Polygon Amoy Testnet</div>
+      </div>
+    </div>
+
+    <div class="login-title">Masuk ke Sistem</div>
+    <div class="login-subtitle">Absensi blockchain · Kelas 2A Teknik Informatika UHAMKA</div>
+
+    <!-- Status jaringan -->
+    <div class="chain-bar">
+      <div class="chain-dot" id="chain-dot"></div>
+      <div class="chain-label" id="chain-label">Belum terhubung ke MetaMask</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="login-tabs">
+      <div class="login-tab active" id="tab-mhs" onclick="switchTab('mhs')">
+        <i class="ti ti-user"></i> Mahasiswa
+      </div>
+      <div class="login-tab" id="tab-dosen" onclick="switchTab('dosen')">
+        <i class="ti ti-chalkboard"></i> Dosen
+      </div>
+    </div>
+
+    <!-- Form Mahasiswa -->
+    <div id="form-mhs">
+      <div class="login-field">
+        <label class="login-label">Pilih Mahasiswa</label>
+        <select class="login-select" id="sel-mhs">
+          <option value="">-- Pilih NIM / Nama --</option>
+          <option value="0">2503015002 · Muhammad Balldan Muslim</option>
+          <option value="1">2503015006 · Vidky Oktavian Ramadan</option>
+          <option value="2">2503015011 · Fikri Fadhil Muhamad</option>
+          <option value="3">2503015014 · Rizkyana Yusran</option>
+          <option value="4">2503015017 · Muchamad Zein</option>
+          <option value="5">2503015021 · Regissya Anfieldasari Fahma Abidin</option>
+          <option value="6">2503015025 · Ahmad Fauzi Trismawan</option>
+          <option value="7">2503015029 · Hadiyan Ali Rizal</option>
+          <option value="8">2503015032 · Jelita Eka Putri Rahmadhani</option>
+          <option value="9">2503015035 · Hafids Arkan Wahid</option>
+          <option value="10">2503015039 · Abdul Robi Zakaria</option>
+          <option value="11">2503015042 · Arya Prasetya Alamsyah</option>
+          <option value="12">2503015045 · Muhammad Arif</option>
+          <option value="13">2503015048 · Ahmad Faizal Oktavian</option>
+          <option value="14">2503015052 · Agung Prakoso</option>
+          <option value="15">2503015057 · Muhammad Asyadien Daffa</option>
+          <option value="16">2503015060 · I Dewa Putu Adhitya</option>
+          <option value="17">2503015063 · Muhammad Rafi Maliki</option>
+          <option value="18">2503015066 · Nayla Nur Rahmah</option>
+          <option value="19">2503015070 · Nabil Ahmad Khahlil Gibran</option>
+          <option value="20">2503015073 · Fariz Rizki Aunurrachman</option>
+          <option value="21">2503015077 · Muhammad Ridho Alfaatih</option>
+          <option value="22">2503015081 · Muhammad Zaidan Zelda</option>
+          <option value="23">2503015084 · Varell Jovierlando</option>
+          <option value="24">2503015087 · Raflino Octa Ramadhana</option>
+          <option value="25">2503015091 · Giffari Zakaria Izzani</option>
+          <option value="26">2503015094 · Rivaldo Putra Laksana</option>
+        </select>
+      </div>
+      <button class="login-btn metamask" onclick="doConnectMhs()">
+        <i class="ti ti-wallet"></i> Hubungkan MetaMask
+      </button>
+      <div class="login-divider">atau masuk tanpa wallet</div>
+      <button class="login-btn" onclick="loginDemo('mhs')">
+        <i class="ti ti-eye"></i> Mode Demo (Read-Only)
+      </button>
+    </div>
+
+    <!-- Form Dosen -->
+    <div id="form-dosen" style="display:none">
+      <div class="login-field">
+        <label class="login-label">Pilih Dosen</label>
+        <select class="login-select" id="sel-dosen">
+          <option value="">-- Pilih Dosen --</option>
+          <option value="mugisidi">Dr. Dan Mugisidi, S.T., M.Si. — Pembimbing</option>
+          <option value="fauzi">Dr. Ahmad Fauzi — Aljabar Linear</option>
+          <option value="rahayu">Dr. Siti Rahayu — Jaringan Komputer</option>
+          <option value="hartono">Prof. Budi Hartono — PBO</option>
+          <option value="susanti">Dr. Laila Susanti — Basis Data</option>
+          <option value="puspita">Dr. Dian Puspita — Komunikasi Data</option>
+          <option value="hidayat">Dr. Rahmat Hidayat — Matematika Diskrit</option>
+        </select>
+      </div>
+      <button class="login-btn metamask" onclick="doConnectDosen()">
+        <i class="ti ti-wallet"></i> Hubungkan MetaMask sebagai Dosen
+      </button>
+      <div class="login-divider">atau masuk tanpa wallet</div>
+      <button class="login-btn purple" onclick="loginDemo('dosen')">
+        <i class="ti ti-eye"></i> Mode Demo (Read-Only)
+      </button>
+    </div>
+
+    <div class="login-hint">
+      Contract: <span id="login-contract-preview" style="color:var(--text2)">Belum dikonfigurasi</span>
+    </div>
+  </div>
+</div>
+
+<!-- Hamburger mobile -->
+<div class="hamburger" id="hamburger" onclick="toggleSidebar()">
+  <i class="ti ti-menu-2"></i>
+</div>
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- ════ MAIN LAYOUT ════ -->
+<div class="layout" id="main-layout" style="display:none">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="ti ti-coin"></i></div>
+      <div>
+        <div class="logo-text">AttendChain</div>
+        <div class="logo-sub" id="sb-net">v2.0 · Demo</div>
+      </div>
+    </div>
+
+    <div class="sidebar-role">
+      <div class="role-avatar" id="role-avatar">FF</div>
+      <div>
+        <div class="role-name" id="role-name">–</div>
+        <div class="role-nim"  id="role-nim">–</div>
+      </div>
+    </div>
+
+    <!-- Nav Mahasiswa -->
+    <div class="sidebar-section" id="nav-mhs-section">
+      <div class="sidebar-section-title">Mahasiswa</div>
+      <div class="nav-item active" onclick="navigate('dashboard')" id="nav-dashboard">
+        <i class="ti ti-layout-dashboard"></i> Dashboard
+      </div>
+      <div class="nav-item" onclick="navigate('kehadiran')" id="nav-kehadiran">
+        <i class="ti ti-calendar-check"></i> Kehadiran
+      </div>
+      <div class="nav-item" onclick="navigate('kartu')" id="nav-kartu">
+        <i class="ti ti-id-badge-2"></i> Kartu Ujian
+        <span class="nav-badge" id="badge-layak">–</span>
+      </div>
+    </div>
+
+    <!-- Nav Dosen -->
+    <div class="sidebar-section" id="nav-dosen-section" style="display:none">
+      <div class="sidebar-section-title">Dosen</div>
+      <div class="nav-item" onclick="navigate('dosen')" id="nav-dosen">
+        <i class="ti ti-chalkboard"></i> Beri Token
+      </div>
+      <div class="nav-item" onclick="navigate('monitoring')" id="nav-monitoring">
+        <i class="ti ti-chart-bar"></i> Monitoring
+      </div>
+    </div>
+
+    <!-- Nav Blockchain -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Blockchain</div>
+      <div class="nav-item" onclick="navigate('riwayat')" id="nav-riwayat">
+        <i class="ti ti-clock-record"></i> Riwayat TX
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="wallet-info">
+        <div class="wallet-dot"></div>
+        <div>
+          <div class="wallet-addr" id="wallet-addr">Demo Mode</div>
+          <div style="font-size:10px;color:var(--text3)" id="wallet-net">–</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">
+        <i class="ti ti-logout"></i> Keluar
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-right">
+        <span class="semester-badge">Semester 2 · 2024/2025</span>
+        <div class="topbar-btn" onclick="refreshChainData()" title="Refresh dari blockchain">
+          <i class="ti ti-refresh"></i>
+        </div>
+        <div class="topbar-btn" onclick="showToast('Tidak ada notifikasi baru')">
+          <i class="ti ti-bell"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1 id="dash-greeting">Selamat datang 👋</h1>
+        <p>Ringkasan kehadiran dan status token per mata kuliah</p>
+      </div>
+
+      <div class="info-box amber" id="demo-banner" style="display:none">
+        <i class="ti ti-alert-triangle"></i>
+        <span>Mode Demo — data tidak diambil dari blockchain. Hubungkan MetaMask dan isi Contract Address di Panel Dosen untuk data nyata.</span>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-icon g"><i class="ti ti-coin"></i></div>
+          <div class="metric-val green" id="m-token">–</div>
+          <div class="metric-label">Token Terkumpul</div>
+        </div>
+        <div class="metric">
+          <div class="metric-icon a"><i class="ti ti-calendar-event"></i></div>
+          <div class="metric-val amber">11</div>
+          <div class="metric-label">Pertemuan Berjalan</div>
+        </div>
+        <div class="metric">
+          <div class="metric-icon b"><i class="ti ti-book"></i></div>
+          <div class="metric-val blue">9</div>
+          <div class="metric-label">Mata Kuliah Aktif</div>
+        </div>
+        <div class="metric">
+          <div class="metric-icon p"><i class="ti ti-certificate"></i></div>
+          <div class="metric-val" style="color:var(--purple)" id="m-layak">–</div>
+          <div class="metric-label">Layak UAS</div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Progress Semester</div>
+            <span class="badge badge-amber">Mgg 11/16</span>
+          </div>
+          <div class="card-body">
+            <div class="semester-ring">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 100 100" width="100" height="100">
+                  <circle class="ring-bg" cx="50" cy="50" r="40"/>
+                  <circle class="ring-fill" cx="50" cy="50" r="40"
+                    stroke="var(--amber)" stroke-dasharray="251.2" stroke-dashoffset="109"/>
+                </svg>
+                <div class="ring-label">
+                  <div class="ring-val" style="color:var(--amber)">69%</div>
+                  <div class="ring-sub">selesai</div>
+                </div>
+              </div>
+              <div class="ring-info">
+                <p>Pertemuan ke-<strong>11 dari 16</strong> sedang berjalan. Masih ada <strong>5 pertemuan</strong> tersisa untuk mengumpulkan token.</p>
+              </div>
+            </div>
+            <div class="prog-bar" style="height:8px;border-radius:4px">
+              <div class="prog-fill" style="width:69%;background:var(--amber);height:100%;border-radius:4px"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:6px;font-family:var(--mono)">
+              <span>Minggu 1</span><span>Minggu 16</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Status Kelayakan UAS</div>
+            <span class="badge badge-blue">Per Matkul</span>
+          </div>
+          <div class="card-body" id="dash-eligibility-summary">
+            <div style="font-size:12px;color:var(--text3);text-align:center;padding:20px">Memuat data...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Rekap Cepat per Matkul</div>
+          <span class="badge badge-green">9 Matkul</span>
+        </div>
+        <div class="card-body" id="dash-subject-list"></div>
+      </div>
+    </div>
+
+    <!-- ══ KEHADIRAN ══ -->
+    <div class="page" id="page-kehadiran">
+      <div class="page-header">
+        <h1>Rekap Kehadiran</h1>
+        <p>Detail token per mata kuliah · 16 pertemuan per semester</p>
+      </div>
+      <div class="info-box">
+        <i class="ti ti-info-circle"></i>
+        <span>Syarat kelayakan UAS dihitung <strong>per mata kuliah secara independen</strong>. Setiap matkul membutuhkan minimal <strong>75% kehadiran</strong> dari total pertemuannya sendiri (12 dari 16). Tidak ada penggabungan antar matkul.</span>
+      </div>
+      <div id="full-subject-list"></div>
+    </div>
+
+    <!-- ══ KARTU UJIAN ══ -->
+    <div class="page" id="page-kartu">
+      <div class="page-header">
+        <h1>Kartu Ujian Akhir Semester</h1>
+        <p>Kelayakan diverifikasi smart contract per mata kuliah</p>
+      </div>
+
+      <div class="exam-card-wrap eligible" id="exam-card-main">
+        <div class="exam-label">Kartu UAS Digital · Verified On-Chain Per Matkul</div>
+        <div class="exam-name" id="kartu-name">–</div>
+        <div class="exam-nim"  id="kartu-nim">–</div>
+        <div class="exam-icon" id="kartu-icon">📋</div>
+        <div class="exam-status ok" id="kartu-status">Memuat...</div>
+        <div class="exam-pct"  id="kartu-pct">–</div>
+        <div class="exam-hash">
+          Smart Contract: <span id="sc-addr-display">Belum dikonfigurasi</span><br>
+          Network: Polygon Amoy Testnet · Gas Fee: 0 POL (Gasless)
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Kelayakan per Mata Kuliah</div>
+          <span class="badge badge-blue" id="kartu-summary-badge">–</span>
+        </div>
+        <div class="card-body" id="exam-subject-list"></div>
+      </div>
+
+      <button class="btn-primary" onclick="printCard()">
+        <i class="ti ti-printer"></i> Cetak / Download Kartu Ujian
+      </button>
+    </div>
+
+    <!-- ══ PANEL DOSEN ══ -->
+    <div class="page" id="page-dosen">
+      <div class="page-header">
+        <h1>Panel Dosen</h1>
+        <p id="dosen-subtitle">Berikan token kehadiran kepada mahasiswa Kelas 2A</p>
+      </div>
+
+      <div class="week-banner">
+        <i class="ti ti-alert-circle"></i>
+        Token yang diberikan tercatat permanen di blockchain · Gas dibayar dosen, mahasiswa tidak perlu POL.
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Konfigurasi Sesi</div></div>
+        <div class="card-body">
+          <div class="config-grid">
+            <div>
+              <label class="input-label">Contract Address</label>
+              <input id="input-contract" type="text" class="input-field"
+                placeholder="0x..." value=""
+                oninput="updateContractAddress(this.value)">
+            </div>
+            <div>
+              <label class="input-label">Nomor Pertemuan</label>
+              <input id="input-pertemuan" type="number" class="input-field"
+                min="1" max="16" value="11">
+            </div>
+          </div>
+          <div class="info-box" style="margin-bottom:0">
+            <i class="ti ti-info-circle"></i>
+            <span>Contract Address: <code id="contract-addr-display" style="font-family:var(--mono);font-size:11px">Belum diisi</code></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Pilih Mata Kuliah</div></div>
+        <div class="card-body">
+          <div class="select-wrap">
+            <i class="ti ti-book"></i>
+            <select id="matkul-select" onchange="loadDosenPanel()">
+              <option value="">-- Pilih Mata Kuliah --</option>
+              <option value="TIF201">Aljabar Linear · TIF201</option>
+              <option value="TIF202">Jaringan Komputer · TIF202</option>
+              <option value="TIF203">Pemrograman Berorientasi Objek · TIF203</option>
+              <option value="TIF204">Basis Data · TIF204</option>
+              <option value="TIF205">Komunikasi Data · TIF205</option>
+              <option value="TIF206">Matematika Diskrit · TIF206</option>
+              <option value="TIF207">Sistem Operasi · TIF207</option>
+              <option value="TIF208">Algoritma &amp; Pemrograman · TIF208</option>
+              <option value="MK201">Etika Profesi · MK201</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="dosen-panel" style="display:none">
+        <div class="dosen-meta">
+          <div class="dosen-av" id="dosen-initials">--</div>
+          <div>
+            <div style="font-size:14px;font-weight:500" id="dosen-matkul-name">-</div>
+            <div style="font-size:12px;color:var(--text2)" id="dosen-matkul-detail">-</div>
+          </div>
+          <span class="badge badge-blue" style="margin-left:auto" id="badge-pertemuan">Pertemuan –</span>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Daftar Mahasiswa — Kelas 2A</div>
+            <span class="badge badge-purple" id="jumlah-mhs-badge">27 orang</span>
+          </div>
+          <div class="card-body">
+            <div class="mhs-list" id="mhs-list"></div>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btn-give-all" onclick="giveAllTokens()">
+          <i class="ti ti-coins"></i> Kirim Token ke Semua yang Hadir
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ MONITORING ══ -->
+    <div class="page" id="page-monitoring">
+      <div class="page-header">
+        <h1>Monitoring Kelas 2A</h1>
+        <p>Statistik kehadiran mahasiswa Teknik Informatika UHAMKA</p>
+      </div>
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-icon g"><i class="ti ti-users"></i></div>
+          <div class="metric-val green">27</div>
+          <div class="metric-label">Total Mahasiswa</div>
+        </div>
+        <div class="metric">
+          <div class="metric-icon a"><i class="ti ti-coin"></i></div>
+          <div class="metric-val amber" id="m-total-token">–</div>
+          <div class="metric-label">Token Tersalurkan</div>
+        </div>
+        <div class="metric">
+          <div class="metric-icon b"><i class="ti ti-certificate"></i></div>
+          <div class="metric-val blue" id="m-avg">–</div>
+          <div class="metric-label">Rata-rata Kehadiran</div>
+        </div>
+        <div class="metric">
+          <div class="metric-icon p"><i class="ti ti-alert-triangle"></i></div>
+          <div class="metric-val" style="color:var(--red)" id="m-risk">–</div>
+          <div class="metric-label">Berisiko Tidak Layak</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Distribusi per Matkul</div></div>
+        <div class="card-body" id="monitor-list"></div>
+      </div>
+    </div>
+
+    <!-- ══ RIWAYAT ══ -->
+    <div class="page" id="page-riwayat">
+      <div class="page-header">
+        <h1>Riwayat Transaksi</h1>
+        <p>Aktivitas token tercatat on-chain</p>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Event Log Blockchain</div>
+          <span class="badge badge-green" id="tx-status">Demo</span>
+        </div>
+        <div class="card-body" id="tx-list"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <i class="ti ti-check" id="toast-icon"></i>
+  <span id="toast-msg"></span>
+</div>
+
+<!-- Scripts — urutan penting! -->
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/web3.js"></script>
+<script src="js/ui.js"></script>
+<script>
+  // Init saat halaman load
+  initMetaMaskListeners();
+</script>
+</body>
+</html>
